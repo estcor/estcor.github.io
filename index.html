@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Esteban Corporan — Artist</title>
+  <style>
+    :root {
+      --bg: #0f0e17;
+      --text: #e0e0e0;
+      --accent: #54D132;
+      --card: #1a1a2e;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 4rem 2rem 2rem;
+      text-align: center;
+      background: linear-gradient(to bottom, #0f0e17, #14132b);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -2px;
+      margin-bottom: 0.4rem;
+    }
+
+    .tagline {
+      font-size: 1.3rem;
+      opacity: 0.8;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* ────────────────────────────────────────
+       Clickable heading + animation styles
+    ──────────────────────────────────────── */
+    .animated-heading {
+      text-decoration: none;
+      color: inherit;
+      display: inline-block;
+      transition: transform 0.3s ease;
+      background: linear-gradient(90deg, #8B9DFA, #ff79c6, #ff9f43);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .animated-heading:hover {
+      text-shadow: 0 0 15px #54D132;
+      transform: scale(1.03);
+    }
+
+    @keyframes neonPulse {
+      0% {
+        text-shadow: 
+          0 0 10px #54D132,
+          0 0 20px #54D132,
+          0 0 40px #54D132,
+          0 0 80px rgba(84, 209, 50, 0.6);
+        transform: scale(1);
+      }
+      50% {
+        text-shadow: 
+          0 0 20px #54D132,
+          0 0 40px #54D132,
+          0 0 80px #54D132,
+          0 0 120px rgba(84, 209, 50, 0.9);
+        transform: scale(1.08);
+        background: linear-gradient(90deg, #8B9DFA, #54D132, #ff9f43);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      100% {
+        text-shadow: 
+          0 0 10px #54D132,
+          0 0 20px #54D132,
+          0 0 40px #54D132,
+          0 0 80px rgba(84, 209, 50, 0.6);
+        transform: scale(1);
+      }
+    }
+
+    .animate-click {
+      animation: neonPulse .8s ease-in-out;
+    }
+
+    /* ────────────────────────────────────────
+       Original category grid styles
+    ──────────────────────────────────────── */
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.8rem;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .category-card {
+      height: 320px;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    }
+
+    .category-card:hover {
+      transform: translateY(-12px) scale(1.03);
+      box-shadow: 0 20px 50px rgba(144, 33, 255, .85);
+    }
+
+    .category-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 8s ease;
+    }
+
+    .category-card:hover img {
+      transform: scale(2.15);
+    }
+
+    .category-title {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 2.2rem 1.6rem 1.4rem;
+      background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* ────────────────────────────────────────
+       Slideshow styles (unchanged)
+    ──────────────────────────────────────── */
+    .slideshow {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,14,23,0.98);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .slideshow.active {
+      display: flex;
+    }
+
+    .slides-container {
+      position: relative;
+      width: 100%;
+      max-width: 1150px;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 0 80px rgba(0,0,0,0.9);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #111;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.5);
+      color: white;
+      border: none;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      font-size: 2rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      z-index: 10;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent);
+      transform: translateY(-50%) scale(1.15);
+    }
+
+    .prev { left: 20px; }
+    .next { right: 20px; }
+
+    .close-btn {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      cursor: pointer;
+      z-index: 1100;
+      transition: all 0.3s;
+    }
+
+    .close-btn:hover {
+      background: #ff3366;
+      transform: rotate(360deg);
+    }
+
+    @media (max-width: 800px) {
+      h1 { font-size: 2.8rem; }
+      .category-card { height: 260px; }
+      .nav-btn { width: 50px; height: 50px; font-size: 1.6rem; }
+      .prev { left: 10px; }
+      .next { right: 10px; }
+      .close-btn { top: 15px; right: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <a href="about.html" class="animated-heading" id="name-link">Esteban Corporan</a>
+  </h1>
+  <p class="tagline">Master Studies • Portraits • Anatomy • Sculpture • Nudes</p>
+</header>
+
+<div class="categories">
+  <div class="category-card" data-category="Master Studies">
+    <img src="https://drive.google.com/thumbnail?id=1VdTJaK8J1dvOuWRF2tdpz3jEuqaMtttv&sz=w2000" alt="Master Studies">
+    <div class="category-title">Master Studies</div>
+  </div>
+
+  <div class="category-card" data-category="Portraits">
+    <img src="https://drive.google.com/thumbnail?id=1Dr5NjHk2Ax1zosCpu0Dj0TKDKG2K45So&sz=w2000" alt="Portraits">
+    <div class="category-title">Portraits</div>
+  </div>
+
+  <div class="category-card" data-category="Anatomy">
+    <img src="https://drive.google.com/thumbnail?id=1TgpsKItdBeZrW-eI36b3Aznxd9A6rPLE&sz=w2000" alt="Anatomy">
+    <div class="category-title">Anatomy</div>
+  </div>
+
+  <div class="category-card" data-category="Sculpture">
+    <img src="https://drive.google.com/thumbnail?id=1uDGvJUIaY0FWj69hKKY6eeQ0rTTt35p7&sz=w2000" alt="Sculpture">
+    <div class="category-title">Sculpture</div>
+  </div>
+
+  <div class="category-card" data-category="Nudes">
+    <img src="https://drive.google.com/thumbnail?id=1uQTR7UymqW3bTXNOP7El_48SzkFR0OfO&sz=w2000" alt="Nudes">
+    <div class="category-title">Nudes</div>
+  </div>
+</div>
+
+<!-- Slideshows -->
+<div class="slideshow" id="Master Studies">
+  <button class="close-btn">×</button>
+  <div class="slides-container">
+    <button class="nav-btn prev">←</button>
+    <button class="nav-btn next">→</button>
+
+    <div class="slide active"><img src="https://drive.google.com/thumbnail?id=1VdTJaK8J1dvOuWRF2tdpz3jEuqaMtttv&sz=w2000" alt="1"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1X_-H_okKlX120OSZ9XAiJFDCL8TOen2g&sz=w2000" alt="2"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=15YmJA54rAFNg1PQQ6Q9RZVjA0axIiE_v&sz=w2000" alt="3"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1NRCO7_peWVYHfrLILszsT31tJjRqApFE&sz=w2000" alt="4"></div>
+  </div>
+</div>
+
+<div class="slideshow" id="Portraits">
+  <button class="close-btn">×</button>
+  <div class="slides-container">
+    <button class="nav-btn prev">←</button>
+    <button class="nav-btn next">→</button>
+
+    <div class="slide active"><img src="https://drive.google.com/thumbnail?id=1Dr5NjHk2Ax1zosCpu0Dj0TKDKG2K45So&sz=w2000" alt="1"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1nGmN8nk-IJuxCmu3yCj-6Jpm-8QAVRq9&sz=w2000" alt="2"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1EA6KevJ0NpG18JrCl5YwTIIPczYFkkfh&sz=w2000" alt="3"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1geqD1J8XO0w_LwWH7idy_Y_Ezu9FFitQ&sz=w2000" alt="4"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1tNmRwmD54s3AoDH2LRZ9zyM9OKMvcEUF&sz=w2000" alt="5"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1Rvvd_Jil8YPc5duFrOY9bSL6uQ5kZHSg&sz=w2000" alt="6"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=17f4HVFIZLukBrrdVmzNQ_YNfPctRuDaY&sz=w2000" alt="7"></div>
+  </div>
+</div>
+
+<div class="slideshow" id="Anatomy">
+  <button class="close-btn">×</button>
+  <div class="slides-container">
+    <button class="nav-btn prev">←</button>
+    <button class="nav-btn next">→</button>
+
+    <div class="slide active"><img src="https://drive.google.com/thumbnail?id=1TgpsKItdBeZrW-eI36b3Aznxd9A6rPLE&sz=w2000" alt="1"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=12b9RMRMefmpTiQN4UEg2NMP3Y9Pzfvun&sz=w2000" alt="2"></div>
+    <!-- The next two had invalid/incomplete src — left placeholders -->
+    <div class="slide"><img src="https://via.placeholder.com/800x600?text=Anatomy+3" alt="3 (placeholder)"></div>
+    <div class="slide"><img src="https://via.placeholder.com/800x600?text=Anatomy+4" alt="4 (placeholder)"></div>
+  </div>
+</div>
+
+<div class="slideshow" id="Sculpture">
+  <button class="close-btn">×</button>
+  <div class="slides-container">
+    <button class="nav-btn prev">←</button>
+    <button class="nav-btn next">→</button>
+
+    <div class="slide active"><img src="https://drive.google.com/thumbnail?id=1uDGvJUIaY0FWj69hKKY6eeQ0rTTt35p7&sz=w2000" alt="1"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=17dE0wrdXBH3HEiC5tmGFEBpqrXb07Xux&sz=w2000" alt="2"></div>
+  </div>
+</div>
+
+<div class="slideshow" id="Nudes">
+  <button class="close-btn">×</button>
+  <div class="slides-container">
+    <button class="nav-btn prev">←</button>
+    <button class="nav-btn next">→</button>
+
+    <div class="slide active"><img src="https://drive.google.com/thumbnail?id=1uQTR7UymqW3bTXNOP7El_48SzkFR0OfO&sz=w2000" alt="1"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1sioncuN-MP-yLaGnkhwBvVtX0esHSWJS&sz=w2000" alt="2"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1geRbBKsVQw8r09itHq2VXhyxmCbzX78j&sz=w2000" alt="3"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1H7YUliHzzg8jFtydD0ARrR5rMVVyY1g2&sz=w2000" alt="4"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1V63DkaMDgR-tQ63BnLHganwSrW8aXxCY&sz=w2000" alt="5"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=175PrdSw0DuJNXD7ZJ3yKrZbeKv9gbZZl&sz=w2000" alt="6"></div>
+    <div class="slide"><img src="https://drive.google.com/thumbnail?id=1GPgw_xJlumRijQ3v7q36x18w9B_u-xFK&sz=w2000" alt="7"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cards = document.querySelectorAll('.category-card');
+  const slideshows = document.querySelectorAll('.slideshow');
+  const closeBtns = document.querySelectorAll('.close-btn');
+
+  let currentSlideshow = null;
+  let currentSlideIndex = 0;
+
+  // ────────────────────────────────────────
+  // Heading click animation + navigation
+  // ────────────────────────────────────────
+  document.getElementById('name-link').addEventListener('click', function(e) {
+    e.preventDefault();
+
+    this.classList.add('animate-click');
+
+    setTimeout(() => {
+      this.classList.remove('animate-click');
+    }, 1300);
+
+    setTimeout(() => {
+      window.location.href = this.getAttribute('href');
+    }, 1200);
+  });
+
+  // ────────────────────────────────────────
+  // Slideshow logic (unchanged)
+  // ────────────────────────────────────────
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      const category = card.dataset.category;
+      currentSlideshow = document.getElementById(category);
+      currentSlideshow.classList.add('active');
+      currentSlideIndex = 0;
+      showSlide(currentSlideshow, 0);
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  closeBtns.forEach(btn => {
+    btn.addEventListener('click', closeSlideshow);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && currentSlideshow?.classList.contains('active')) {
+      closeSlideshow();
+    }
+  });
+
+  function closeSlideshow() {
+    if (currentSlideshow) {
+      currentSlideshow.classList.remove('active');
+      document.body.style.overflow = '';
+      currentSlideshow = null;
+    }
+  }
+
+  document.querySelectorAll('.next').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!currentSlideshow) return;
+      const slides = currentSlideshow.querySelectorAll('.slide');
+      currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+      showSlide(currentSlideshow, currentSlideIndex);
+    });
+  });
+
+  document.querySelectorAll('.prev').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!currentSlideshow) return;
+      const slides = currentSlideshow.querySelectorAll('.slide');
+      currentSlideIndex = (currentSlideIndex - 1 + slides.length) % slides.length;
+      showSlide(currentSlideshow, currentSlideIndex);
+    });
+  });
+
+  function showSlide(slideshow, index) {
+    const slides = slideshow.querySelectorAll('.slide');
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === index);
+    });
+  }
+});
+</script>
+
+</body>
+</html>
